@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { personalInfo } from '@/data/personal'
 import { Terminal, Cpu, Network, Code2 } from 'lucide-react'
@@ -8,38 +9,45 @@ import HeroVoxelPortrait from '@/components/three/HeroVoxelPortrait'
 import { TerminalModal } from '@/components/common/terminal-modal'
 import { usePerformanceMonitor } from '@/hooks'
 
-// Scramble text effect component - optimized with requestAnimationFrame
-const ScrambleText = ({ text }: { text: string }) => {
+// Scramble text effect component - time-based requestAnimationFrame with stable hit box
+const ScrambleText = ({ text, durationMs = 850 }: { text: string; durationMs?: number }) => {
     const [display, setDisplay] = useState(text)
     const animationRef = React.useRef<number | null>(null)
+    const isScramblingRef = React.useRef(false)
     const chars = '!@#$%^&*()_+-=[]{}|;:,.<>?'
 
     const scramble = () => {
-        // Cancel any ongoing animation first
-        if (animationRef.current !== null) {
-            cancelAnimationFrame(animationRef.current)
-            animationRef.current = null
-        }
+        if (isScramblingRef.current) return
+        isScramblingRef.current = true
 
-        let iterations = 0
+        const startTime = performance.now()
+        let lastStepTime = 0
 
-        const animate = () => {
-            setDisplay(
-                text
-                    .split('')
-                    .map((letter, index) => {
-                        if (index < iterations) return text[index]
-                        return chars[Math.floor(Math.random() * chars.length)]
-                    })
-                    .join('')
-            )
+        const animate = (now: number) => {
+            const elapsed = now - startTime
+            const progress = Math.min(elapsed / durationMs, 1)
+            const resolvedCount = Math.floor(progress * text.length)
 
-            if (iterations < text.length) {
-                iterations += 1 / 2 // Reduced from 1/3 for faster, smoother animation
+            // Throttle character jitter to ~30fps for readability while resolving smoothly
+            if (now - lastStepTime >= 32 || progress >= 1) {
+                lastStepTime = now
+                setDisplay(
+                    text
+                        .split('')
+                        .map((letter, index) => {
+                            if (index < resolvedCount) return text[index]
+                            return chars[Math.floor(Math.random() * chars.length)]
+                        })
+                        .join('')
+                )
+            }
+
+            if (progress < 1) {
                 animationRef.current = requestAnimationFrame(animate)
             } else {
-                // Animation complete, clear the ref
+                setDisplay(text)
                 animationRef.current = null
+                isScramblingRef.current = false
             }
         }
 
@@ -56,8 +64,10 @@ const ScrambleText = ({ text }: { text: string }) => {
     }, [])
 
     return (
-        <span onMouseEnter={scramble} className="cursor-default">
-            {display}
+        <span onMouseEnter={scramble} className="relative inline-block cursor-default">
+            <span className="sr-only">{text}</span>
+            <span className="invisible select-none" aria-hidden="true">{text}</span>
+            <span className="absolute inset-0 whitespace-nowrap" aria-hidden="true">{display}</span>
         </span>
     )
 }
@@ -172,7 +182,7 @@ export function HeroSection() {
                 >
                     <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-900/5 to-black z-10 pointer-events-none" />
                     <div className="relative w-full h-full">
-                        <HeroVoxelPortrait />
+                        <HeroVoxelPortrait tier={tier} />
                     </div>
                 </motion.div>
             )}
@@ -229,7 +239,7 @@ export function HeroSection() {
                     </motion.div>
 
                     {/* Floating Tech Icons */}
-                    <div className="absolute right-48 lg:right-56 xl:right-72 2xl:right-96 top-22 flex flex-col gap-3 lg:gap-4 xl:gap-4 2xl:gap-5 text-white/40 hidden lg:flex">
+                    <div className="absolute right-48 lg:right-56 xl:right-72 2xl:right-96 top-24 hidden lg:flex flex-col gap-3 lg:gap-4 xl:gap-4 2xl:gap-5 text-white/40">
                         <Code2 className="w-5 h-5 lg:w-6 lg:h-6 xl:w-6 xl:h-6 2xl:w-8 2xl:h-8" />
                         <Terminal className="w-5 h-5 lg:w-6 lg:h-6 xl:w-6 xl:h-6 2xl:w-8 2xl:h-8" />
                         <Network className="w-5 h-5 lg:w-6 lg:h-6 xl:w-6 xl:h-6 2xl:w-8 2xl:h-8" />
@@ -241,7 +251,7 @@ export function HeroSection() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.4, delay: 0.3 }}
-                        className="mt-4 sm:mt-5 md:mt-6 lg:mt-8 xl:mt-8 2xl:mt-10 text-xs sm:text-sm md:text-base lg:text-lg xl:text-lg 2xl:text-xl text-gray-400 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-xl xl:max-w-xl 2xl:max-w-2xl font-light border-l border-l-2 sm:border-l-2 md:border-l-2 border-white/10 pl-3 sm:pl-4 md:pl-5 lg:pl-6 xl:pl-6 2xl:pl-8 backdrop-blur-sm md:backdrop-blur-none bg-black/20 md:bg-transparent p-3 md:p-0 rounded-md md:rounded-none"
+                        className="mt-4 sm:mt-5 md:mt-6 lg:mt-8 xl:mt-8 2xl:mt-10 text-xs sm:text-sm md:text-base lg:text-lg xl:text-lg 2xl:text-xl text-gray-400 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-xl xl:max-w-xl 2xl:max-w-2xl font-light border-l-2 border-white/10 pl-3 sm:pl-4 md:pl-5 lg:pl-6 xl:pl-6 2xl:pl-8 backdrop-blur-sm md:backdrop-blur-none bg-black/20 md:bg-transparent p-3 md:p-0 rounded-md md:rounded-none"
                     >
                         {personalInfo.tagline}
                     </motion.p>
@@ -263,12 +273,12 @@ export function HeroSection() {
                             </span>
                         </button>
 
-                        <a
+                        <Link
                             href="/contact"
                             className="px-4 sm:px-5 md:px-6 lg:px-8 xl:px-8 2xl:px-10 py-2 sm:py-2.5 md:py-2.5 lg:py-3 xl:py-3 2xl:py-4 border border-white/20 text-white font-mono text-[9px] sm:text-[10px] md:text-xs lg:text-sm xl:text-sm 2xl:text-base hover:bg-white/5 transition-colors"
                         >
                             ./contact_me.sh
-                        </a>
+                        </Link>
                     </motion.div>
                 </div>
             </div>
@@ -278,7 +288,7 @@ export function HeroSection() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 2 }}
-                className="absolute bottom-16 sm:bottom-18 md:bottom-20 lg:bottom-24 xl:bottom-24 2xl:bottom-28 left-1/2 -translate-x-1/2 z-30 pointer-events-none"
+                className="absolute bottom-16 sm:bottom-20 md:bottom-20 lg:bottom-24 xl:bottom-24 2xl:bottom-28 left-1/2 -translate-x-1/2 z-30 pointer-events-none"
             >
                 <div className="bg-black/80 backdrop-blur-md rounded-full px-3 sm:px-4 md:px-4 lg:px-5 xl:px-5 2xl:px-6 py-1.5 sm:py-2 md:py-2 lg:py-2.5 xl:py-2.5 2xl:py-3 border border-white/10 flex items-center gap-1.5 sm:gap-2 md:gap-2 lg:gap-2 xl:gap-2 2xl:gap-3">
                     <span className="animate-pulse text-blue-400">🖱️</span>

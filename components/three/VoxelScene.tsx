@@ -21,7 +21,6 @@ export function VoxelScene({
     const meshRef = useRef<THREE.InstancedMesh>(null);
     const matrixRef = useRef<BinaryMatrix | null>(null);
     const { camera } = useThree();
-    const isInViewport = true;
 
     // Create geometry based on mode
     const geometry = useMemo(() => {
@@ -36,10 +35,29 @@ export function VoxelScene({
     const material = useMemo(() => {
         return new THREE.MeshStandardMaterial({
             color: 0xffffff,
-            metalness: 0.3,
-            roughness: 0.4,
+            metalness: 0.2,
+            roughness: 0.3,
         });
     }, []);
+
+    // Dispose GPU geometry and material when replaced or unmounted
+    useEffect(() => {
+        return () => {
+            geometry.dispose();
+        };
+    }, [geometry]);
+
+    useEffect(() => {
+        return () => {
+            material.dispose();
+        };
+    }, [material]);
+
+    // Calculate max instances with headroom for high-res portraits
+    const maxInstances = useMemo(() => {
+        const safeStep = Math.max(1, config.pixelStep);
+        return Math.ceil(1280 / safeStep) * Math.ceil(1280 / safeStep);
+    }, [config.pixelStep]);
 
     // Load and process image
     useEffect(() => {
@@ -51,7 +69,10 @@ export function VoxelScene({
                 const texture = await loadImage(imagePath);
                 const image = texture.image as HTMLImageElement;
 
-                if (!mounted) return;
+                if (!mounted) {
+                    texture.dispose();
+                    return;
+                }
 
                 onImageLoaded?.(image.width, image.height);
 
@@ -76,6 +97,7 @@ export function VoxelScene({
 
                 // Update instanced mesh
                 updateInstancedMesh(matrix);
+                texture.dispose();
             } catch (error) {
                 console.error('Error processing image:', error);
             }
@@ -87,7 +109,7 @@ export function VoxelScene({
             mounted = false;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [imagePath, config.threshold, config.pixelStep, config.invertBinary, config.preserveColor]);
+    }, [imagePath, config.threshold, config.pixelStep, config.invertBinary, config.preserveColor, config.voxelSize, config.zDepth, maxInstances]);
 
     // Update instanced mesh when matrix changes
     const updateInstancedMesh = (matrix: BinaryMatrix) => {
@@ -103,9 +125,13 @@ export function VoxelScene({
         const tempObject = new THREE.Object3D();
         const tempColor = new THREE.Color();
 
-        for (let y = 0; y < matrix.height; y++) {
+        outer: for (let y = 0; y < matrix.height; y++) {
             for (let x = 0; x < matrix.width; x++) {
                 if (matrix.data[y][x] === targetValue) {
+                    if (instanceIndex >= maxInstances) {
+                        break outer;
+                    }
+
                     // Position voxel
                     const posX = x * config.voxelSize - centerX;
                     const posY = -(y * config.voxelSize - centerY); // Flip Y to match image orientation
@@ -129,6 +155,8 @@ export function VoxelScene({
             }
         }
 
+        // Only draw populated voxel instances instead of the full maxInstances buffer
+        meshRef.current.count = instanceIndex;
         meshRef.current.instanceMatrix.needsUpdate = true;
         if (meshRef.current.instanceColor) {
             meshRef.current.instanceColor.needsUpdate = true;
@@ -140,17 +168,9 @@ export function VoxelScene({
         camera.lookAt(0, 0, 0);
     };
 
-    // Calculate max instances - optimized for mobile
-    const maxInstances = useMemo(() => {
-        // Reduce instances on mobile for better performance
-        const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-        const baseInstances = Math.ceil((1000 / config.pixelStep) * (1000 / config.pixelStep));
-        return isMobile ? Math.floor(baseInstances * 0.7) : baseInstances;
-    }, [config.pixelStep]);
-
     // Dynamic rotation and floating wave animation - GPU accelerated
     useFrame((state) => {
-        if (meshRef.current && isInViewport) {
+        if (meshRef.current) {
             const time = state.clock.getElapsedTime();
             meshRef.current.rotation.y = Math.sin(time * 0.15) * 0.08;
             meshRef.current.position.y = Math.sin(time * 0.4) * 0.1;
@@ -169,9 +189,7 @@ export function VoxelScene({
                 ref={meshRef}
                 args={[geometry, material, maxInstances]}
                 frustumCulled={true}
-            >
-                <meshStandardMaterial metalness={0.2} roughness={0.3} />
-            </instancedMesh>
+            />
 
             {/* Controls */}
             <OrbitControls

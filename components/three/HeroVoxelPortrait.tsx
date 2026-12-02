@@ -1,32 +1,32 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
+import Image from 'next/image';
 import { VoxelScene } from './VoxelScene';
+import { useDeviceCapabilities } from '@/hooks';
+import { PERFORMANCE_BUDGETS, type PerformanceTier } from '@/lib/three/performance-config';
 import type { VoxelConfig } from '@/types/three';
 
 interface HeroVoxelPortraitProps {
     className?: string;
+    tier?: PerformanceTier;
 }
 
 /**
  * Optimized Binary Voxel Portrait for Hero Section
- * Pre-configured with optimal settings for performance and aesthetics
+ * Pre-configured with adaptive performance budgets
  */
-export default function HeroVoxelPortrait({ className = '' }: HeroVoxelPortraitProps) {
+export default function HeroVoxelPortrait({ className = '', tier }: HeroVoxelPortraitProps) {
     const [isLoading, setIsLoading] = useState(true);
-    const [isMobile, setIsMobile] = useState(false);
     const [imagePath, setImagePath] = useState('/images/profile.jpg');
+    const capabilities = useDeviceCapabilities();
 
     useEffect(() => {
-        // Detect mobile devices for performance optimization
-        setIsMobile(window.innerWidth < 768);
-
         // Check for WebP support and use WebP if available
         const checkWebPSupport = () => {
             const elem = document.createElement('canvas');
             if (elem.getContext && elem.getContext('2d')) {
-                // Check if browser supports WebP
                 const isWebPSupported = elem.toDataURL('image/webp').indexOf('data:image/webp') === 0;
                 if (isWebPSupported) {
                     setImagePath('/images/profile.webp');
@@ -35,26 +35,38 @@ export default function HeroVoxelPortrait({ className = '' }: HeroVoxelPortraitP
         };
 
         checkWebPSupport();
-
-        const handleResize = () => {
-            setIsMobile(window.innerWidth < 768);
-        };
-
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    // Optimized configuration for hero section
-    const config: VoxelConfig = {
+    const activeTier: PerformanceTier = tier ?? capabilities.suggestedTier;
+    const budget = PERFORMANCE_BUDGETS[activeTier];
+
+    // Keep physical portrait scale constant while adapting pixel density to tier budget
+    const config: VoxelConfig = useMemo(() => ({
         threshold: 129,
-        pixelStep: 1,
+        pixelStep: budget.pixelStep,
         geometryMode: 'cube',
-        voxelSize: 0.08, // Smaller voxels for higher density
+        voxelSize: 0.08 * budget.pixelStep,
         invertBinary: false,
         useTextMode: false,
         preserveColor: false,
         zDepth: 0.15,
-    };
+    }), [budget.pixelStep]);
+
+    if (!capabilities.hasWebGL) {
+        return (
+            <div className={`relative w-full h-full flex items-center justify-center ${className}`} style={{ minHeight: '100vh' }}>
+                <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full overflow-hidden border border-blue-500/30 opacity-60">
+                    <Image
+                        src={imagePath}
+                        alt="Subash Tharu"
+                        fill
+                        className="object-cover grayscale contrast-125"
+                        priority
+                    />
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className={`w-full h-full ${className}`} style={{ minHeight: '100vh' }}>
@@ -70,10 +82,10 @@ export default function HeroVoxelPortrait({ className = '' }: HeroVoxelPortraitP
                 className="bg-transparent"
                 gl={{
                     alpha: true,
-                    antialias: !isMobile, // Disable antialiasing on mobile for better performance
+                    antialias: !capabilities.isMobile,
                     powerPreference: 'high-performance',
                 }}
-                dpr={isMobile ? 1 : Math.min(typeof window !== 'undefined' ? window.devicePixelRatio : 1, 2)} // Limit DPR for performance
+                dpr={[1, budget.dpr]}
                 onCreated={() => setIsLoading(false)}
             >
                 <VoxelScene

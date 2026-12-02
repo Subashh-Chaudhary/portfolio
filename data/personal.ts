@@ -8,7 +8,7 @@ export const personalInfo: PersonalInfo = {
     email: 'subashtharu.dev@gmail.com',
     phone: '+977 9706821175',
     location: 'Gwarko, Lalitpur, Nepal',
-    avatar: '/images/avatars/profile.jpg',
+    avatar: '/images/profile.jpg',
     resume: '/resume.pdf',
 }
  

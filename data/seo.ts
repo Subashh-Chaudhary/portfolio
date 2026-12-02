@@ -60,7 +60,8 @@ export const seo = {
   author: {
     name: "Subash Tharu",
     url: "https://subashtharu.com.np",
-    twitter: "https://x.com/Suv_Aas",
+    twitter: "@Suv_Aas",
+    twitterUrl: "https://x.com/Suv_Aas",
     github: "https://github.com/Subashh-Chaudhary",
     linkedin: "https://www.linkedin.com/in/developer-subash/",
   },

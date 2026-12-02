@@ -1,11 +1,30 @@
 'use client'
 
+import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { featuredProjects } from '@/data/projects'
-import { ExternalLink, Github, Calendar, Tag, Code2, Award } from 'lucide-react'
+import { projects } from '@/data/projects'
+import { ExternalLink, Github, Calendar, Tag, Code2, Award, ArrowUpRight } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
+
+type ProjectFilter = 'all' | 'featured' | 'fullstack' | 'api'
+
+const FILTER_OPTIONS: Array<{ id: ProjectFilter; label: string }> = [
+    { id: 'all', label: 'All Projects' },
+    { id: 'featured', label: 'Featured' },
+    { id: 'fullstack', label: 'Full Stack' },
+    { id: 'api', label: 'API / Infra' },
+]
+
 export function FeaturedWorkSection() {
+    const [activeFilter, setActiveFilter] = useState<ProjectFilter>('all')
+
+    const filteredProjects = projects.filter((project) => {
+        if (activeFilter === 'featured') return project.featured
+        if (activeFilter === 'fullstack') return project.category === 'fullstack'
+        if (activeFilter === 'api') return project.category === 'api'
+        return true
+    })
 
     return (
         <section className="relative py-12 sm:py-16 md:py-20 lg:py-24 bg-black overflow-hidden">
@@ -62,17 +81,38 @@ export function FeaturedWorkSection() {
                         </span>
                     </h2>
 
-                    <div className="relative pl-4">
+                    <div className="relative pl-4 mb-6 sm:mb-8">
                         <div className="absolute left-0 top-0 w-1 h-full bg-gradient-to-b from-purple-500 via-pink-500 to-orange-500 rounded-full" />
                         <p className="text-gray-300 max-w-2xl font-light text-sm sm:text-base md:text-lg">
-                            Handpicked projects that showcase my expertise in modern web development and creative problem-solving.
+                            Production systems, AI platforms, and infrastructure projects showcasing end-to-end backend and full-stack engineering.
                         </p>
+                    </div>
+
+                    {/* Filter Tabs */}
+                    <div className="flex flex-wrap gap-2 sm:gap-3">
+                        {FILTER_OPTIONS.map((filter) => {
+                            const isActive = activeFilter === filter.id
+                            return (
+                                <button
+                                    key={filter.id}
+                                    type="button"
+                                    onClick={() => setActiveFilter(filter.id)}
+                                    className={`px-4 py-2 rounded-lg font-mono text-xs uppercase tracking-wider border transition-all ${
+                                        isActive
+                                            ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-transparent shadow-lg shadow-purple-500/20'
+                                            : 'bg-white/[0.03] text-gray-400 border-white/10 hover:text-white hover:border-purple-500/40'
+                                    }`}
+                                >
+                                    {filter.label}
+                                </button>
+                            )
+                        })}
                     </div>
                 </motion.div>
 
                 {/* Projects Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 md:gap-10">
-                    {featuredProjects.map((project, index) => {
+                    {filteredProjects.map((project, index) => {
                         return (
                             <motion.div
                                 key={project.id}
@@ -125,11 +165,13 @@ export function FeaturedWorkSection() {
                                     {/* Status Indicator */}
                                     <div className="absolute top-4 right-4 z-20 flex items-center gap-2 bg-white/5 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/10">
                                         <motion.div
-                                            className="w-2 h-2 rounded-full bg-green-500"
+                                            className={`w-2 h-2 rounded-full ${project.demoUrl ? 'bg-green-500' : 'bg-purple-400'}`}
                                             animate={{ opacity: [1, 0.3, 1] }}
                                             transition={{ duration: 2, repeat: Infinity }}
                                         />
-                                        <span className="font-mono text-xs text-green-400 uppercase">Active</span>
+                                        <span className={`font-mono text-xs uppercase ${project.demoUrl ? 'text-green-400' : 'text-purple-300'}`}>
+                                            {project.demoUrl ? 'Live' : 'Shipped'}
+                                        </span>
                                     </div>
 
                                     {/* Project Number */}
@@ -204,7 +246,14 @@ export function FeaturedWorkSection() {
                                     </div>
 
                                     {/* Action Links */}
-                                    <div className="flex items-center gap-3">
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <Link
+                                            href={`/work/${project.slug}`}
+                                            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg font-medium text-sm hover:from-purple-600 hover:to-pink-600 transition-all shadow-lg shadow-purple-500/20 group-hover:shadow-purple-500/40"
+                                        >
+                                            <span>Case Study</span>
+                                            <ArrowUpRight className="w-4 h-4" />
+                                        </Link>
                                         {project.demoUrl && (
                                             <motion.a
                                                 href={project.demoUrl}
@@ -212,7 +261,7 @@ export function FeaturedWorkSection() {
                                                 rel="noopener noreferrer"
                                                 whileHover={{ scale: 1.05, y: -2 }}
                                                 whileTap={{ scale: 0.95 }}
-                                                className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg font-medium text-sm hover:from-purple-600 hover:to-pink-600 transition-all shadow-lg shadow-purple-500/20 group-hover:shadow-purple-500/40"
+                                                className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border border-white/20 text-gray-200 rounded-lg font-medium text-sm hover:border-pink-500/50 hover:text-pink-300 hover:bg-pink-500/10 transition-all"
                                             >
                                                 <ExternalLink className="w-4 h-4" />
                                                 <span>Live Demo</span>
@@ -247,7 +296,7 @@ export function FeaturedWorkSection() {
                                                 transition={{ duration: 2, repeat: Infinity }}
                                             />
                                             <span className="font-mono text-[9px] sm:text-[10px] text-gray-600 uppercase">
-                                                Featured
+                                                {project.featured ? 'Featured' : project.category}
                                             </span>
                                         </div>
                                     </div>

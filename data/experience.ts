@@ -29,7 +29,6 @@ export const experiences: Experience[] = [
             'Delivered React Native government services app within a single 3-month sprint cycle',
         ],
         technologies: ['Node.js', 'NestJS', 'Express.js', 'TypeScript', 'Go', 'React.js', 'Next.js', 'React Native', 'PostgreSQL', 'MySQL', 'Redis', 'Docker', 'Nginx', 'Linux'],
-        companyLogo: '/images/logos/ninja-infosys.png',
         companyUrl: 'https://ninjainfosys.com.np',
     },
     {
@@ -57,7 +56,6 @@ export const experiences: Experience[] = [
             'Converted internship into a full-time Junior Developer role at the same company',
         ],
         technologies: ['Node.js', 'NestJS', 'Express.js', 'React.js', 'TypeScript', 'Docker', 'Linux', 'Git', 'GitHub', 'Figma'],
-        companyLogo: '/images/logos/ninja-infosys.png',
         companyUrl: 'https://ninjainfosys.com.np',
     },
 ]

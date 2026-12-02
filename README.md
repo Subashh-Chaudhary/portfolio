@@ -6,30 +6,28 @@ A modern, animated portfolio website built with Next.js 14, featuring smooth ani
 
 - **Framework:** Next.js 14 (App Router)
 - **Styling:** Tailwind CSS
-- **Animations:** Framer Motion, GSAP
+- **Animations:** Framer Motion
+- **3D Graphics:** Three.js, React Three Fiber, Drei
 - **Language:** TypeScript
-- **UI Components:** shadcn/ui, 21st.dev
-- **Icons:** Lucide React
+- **Icons:** Lucide React, React Icons
 
 ## 📁 Project Structure
 
 ```
 portfolio/
-├── app/                    # Next.js App Router pages
-├── components/            # Reusable components
-│   ├── animated/         # Animation components
-│   ├── cards/           # Card components
-│   ├── layout/          # Layout components
-│   ├── sections/        # Page sections
-│   └── ui/              # UI components
-├── data/                 # Static data & constants
-├── lib/                  # Utilities & libraries
-│   ├── animations/      # Animation utilities
-│   ├── hooks/          # Custom React hooks
-│   ├── utils/          # Helper functions
-│   └── config/         # Configuration
-├── types/               # TypeScript type definitions
-└── public/             # Static assets
+├── app/                    # Next.js App Router pages, routes, SEO (sitemap/robots)
+├── components/             # Reusable components
+│   ├── common/            # Loader, terminal modal, shared particle/glitch primitives
+│   ├── layout/            # Navigation, footer, page wrapper
+│   ├── sections/          # Modular page sections
+│   ├── seo/               # JSON-LD structured data helpers
+│   ├── three/             # 3D binary voxel portrait components
+│   └── ui/                # TextRoll UI primitive
+├── data/                   # Typed portfolio datasets (projects, experience, skills, seo, etc.)
+├── hooks/                  # Re-exported device & performance hooks
+├── lib/                    # Animation variants, site config, 3D image/perf helpers, SEO utils
+├── types/                  # TypeScript type definitions
+└── public/                 # Static assets, OG images, favicons, resume.pdf
 ```
 
 ## 🛠️ Getting Started
@@ -49,15 +47,11 @@ cd portfolio
 
 2. Install dependencies
 ```bash
-npm install
-# or
 pnpm install
 ```
 
 3. Run the development server
 ```bash
-npm run dev
-# or
 pnpm dev
 ```
 
@@ -101,8 +95,8 @@ Edit academic background in `/data/education.ts`
 ## 📦 Build for Production
 
 ```bash
-npm run build
-npm start
+pnpm build
+pnpm start
 ```
 
 ## 📄 License

@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { VoxelScene } from './VoxelScene';
+import '@/styles/voxel-slider.css';
 import { BinaryVoxelPortraitProps, VoxelConfig } from '@/types/three';
 
 export function BinaryVoxelPortrait({

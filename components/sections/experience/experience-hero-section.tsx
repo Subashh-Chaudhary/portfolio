@@ -5,21 +5,8 @@ import { experiences } from '@/data/experience'
 import { staggerContainer, staggerItem } from '@/lib/animations/framer/variants'
 import { useState, useEffect } from 'react'
 import { Briefcase, Building2, Code2, Calendar } from 'lucide-react'
-
-// Glitch text effect component
-const GlitchText = ({ text }: { text: string }) => {
-    return (
-        <span className="relative inline-block group/glitch">
-            <span className="relative z-10">{text}</span>
-            <span className="absolute top-0 left-0 -z-10 text-cyan-500 opacity-0 group-hover/glitch:opacity-70 group-hover/glitch:animate-glitch-1">
-                {text}
-            </span>
-            <span className="absolute top-0 left-0 -z-10 text-teal-500 opacity-0 group-hover/glitch:opacity-70 group-hover/glitch:animate-glitch-2">
-                {text}
-            </span>
-        </span>
-    )
-}
+import { FloatingParticles } from '@/components/common/floating-particles'
+import { GlitchText } from '@/components/common/glitch-text'
 
 export function ExperienceHeroSection() {
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
@@ -29,15 +16,30 @@ export function ExperienceHeroSection() {
     const allTechnologies = new Set(experiences.flatMap(exp => exp.technologies || []))
     const techCount = allTechnologies.size
 
-    // Calculate total years of experience
+    // Calculate total years of experience merging overlapping intervals
     const calculateTotalYears = () => {
-        let totalMonths = 0
-        experiences.forEach(exp => {
-            const start = new Date(exp.startDate)
-            const end = exp.current ? new Date() : new Date(exp.endDate!)
-            const months = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth())
-            totalMonths += months
-        })
+        const intervals = experiences
+            .map((exp) => {
+                const start = new Date(exp.startDate)
+                const end = exp.current ? new Date() : new Date(exp.endDate!)
+                return {
+                    startMonth: start.getFullYear() * 12 + start.getMonth(),
+                    endMonth: end.getFullYear() * 12 + end.getMonth(),
+                }
+            })
+            .sort((a, b) => a.startMonth - b.startMonth)
+
+        const merged: Array<{ startMonth: number; endMonth: number }> = []
+        for (const interval of intervals) {
+            const last = merged[merged.length - 1]
+            if (!last || interval.startMonth > last.endMonth + 1) {
+                merged.push({ ...interval })
+            } else {
+                last.endMonth = Math.max(last.endMonth, interval.endMonth)
+            }
+        }
+
+        const totalMonths = merged.reduce((sum, iv) => sum + (iv.endMonth - iv.startMonth + 1), 0)
         return Math.floor(totalMonths / 12)
     }
 
@@ -66,27 +68,7 @@ export function ExperienceHeroSection() {
             </div>
 
             {/* Floating Particles */}
-            <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-                {[...Array(15)].map((_, i) => (
-                    <motion.div
-                        key={i}
-                        className="absolute w-1 h-1 bg-cyan-400/30 rounded-full"
-                        initial={{
-                            x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000),
-                            y: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000),
-                        }}
-                        animate={{
-                            y: [null, Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000)],
-                            x: [null, Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000)],
-                        }}
-                        transition={{
-                            duration: Math.random() * 10 + 10,
-                            repeat: Infinity,
-                            ease: "linear"
-                        }}
-                    />
-                ))}
-            </div>
+            <FloatingParticles count={15} colorClass="bg-cyan-400/30" />
 
             {/* Background Grid & Data Lines */}
             <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
@@ -163,11 +145,11 @@ export function ExperienceHeroSection() {
                         className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-black tracking-tighter text-white mb-6 sm:mb-8 md:mb-10"
                     >
                         <span className="text-gray-400 bg-clip-text bg-gradient-to-r from-white via-cyan-200 to-gray-500">
-                            <GlitchText text="WORK" />
+                            <GlitchText text="WORK" primaryClass="text-cyan-500" secondaryClass="text-teal-500" />
                         </span>
                         <br />
                         <span className="relative inline-block hover:text-cyan-500 transition-colors duration-300">
-                            <GlitchText text="EXPERIENCE" />
+                            <GlitchText text="EXPERIENCE" primaryClass="text-cyan-500" secondaryClass="text-teal-500" />
                             <motion.span
                                 className="absolute -bottom-2 left-0 h-1 bg-gradient-to-r from-blue-500 to-cyan-500"
                                 initial={{ width: 0 }}
@@ -195,9 +177,9 @@ export function ExperienceHeroSection() {
                         className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 md:gap-6"
                     >
                         {[
-                            { icon: Calendar, label: 'Years Experience', value: calculateTotalYears(), gradient: 'from-blue-500 to-cyan-500', suffix: '+' },
-                            { icon: Building2, label: 'Companies', value: totalCompanies, gradient: 'from-cyan-500 to-teal-500', suffix: '' },
-                            { icon: Code2, label: 'Technologies', value: techCount, gradient: 'from-teal-500 to-emerald-500', suffix: '+' }
+                            { icon: Calendar, label: 'Years Experience', value: calculateTotalYears(), gradient: 'from-blue-500 to-cyan-500', iconHover: 'group-hover:text-cyan-400', suffix: '+' },
+                            { icon: Building2, label: 'Companies', value: totalCompanies, gradient: 'from-cyan-500 to-teal-500', iconHover: 'group-hover:text-teal-400', suffix: '' },
+                            { icon: Code2, label: 'Technologies', value: techCount, gradient: 'from-teal-500 to-emerald-500', iconHover: 'group-hover:text-emerald-400', suffix: '+' }
                         ].map((stat, idx) => (
                             <motion.div
                                 key={stat.label}
@@ -218,7 +200,7 @@ export function ExperienceHeroSection() {
                                 <div className={`absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 bg-gradient-to-br ${stat.gradient} opacity-0 group-hover:opacity-100 transition-opacity`} />
 
                                 <div className="relative z-10">
-                                    <stat.icon className={`w-5 h-5 sm:w-6 sm:h-6 mb-3 text-gray-400 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r ${stat.gradient} transition-all duration-300`} />
+                                    <stat.icon className={`w-5 h-5 sm:w-6 sm:h-6 mb-3 text-gray-400 ${stat.iconHover} transition-colors duration-300`} />
                                     <div className="font-mono text-[10px] sm:text-xs text-gray-500 uppercase mb-1">{stat.label}</div>
                                     <div className="text-2xl sm:text-3xl md:text-4xl font-black text-white">
                                         {stat.value}{stat.suffix}

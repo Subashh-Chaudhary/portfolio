@@ -5,21 +5,8 @@ import { skillGroups } from '@/data/skills'
 import { staggerContainer, staggerItem } from '@/lib/animations/framer/variants'
 import { useState, useEffect } from 'react'
 import { Code2, Layers, Zap, Award } from 'lucide-react'
-
-// Glitch text effect component
-const GlitchText = ({ text }: { text: string }) => {
-    return (
-        <span className="relative inline-block group/glitch">
-            <span className="relative z-10">{text}</span>
-            <span className="absolute top-0 left-0 -z-10 text-purple-500 opacity-0 group-hover/glitch:opacity-70 group-hover/glitch:animate-glitch-1">
-                {text}
-            </span>
-            <span className="absolute top-0 left-0 -z-10 text-pink-500 opacity-0 group-hover/glitch:opacity-70 group-hover/glitch:animate-glitch-2">
-                {text}
-            </span>
-        </span>
-    )
-}
+import { FloatingParticles } from '@/components/common/floating-particles'
+import { GlitchText } from '@/components/common/glitch-text'
 
 export function SkillsHeroSection() {
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
@@ -60,27 +47,7 @@ export function SkillsHeroSection() {
             </div>
 
             {/* Floating Particles */}
-            <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-                {[...Array(15)].map((_, i) => (
-                    <motion.div
-                        key={i}
-                        className="absolute w-1 h-1 bg-purple-400/30 rounded-full"
-                        initial={{
-                            x: typeof window !== 'undefined' ? Math.random() * window.innerWidth : Math.random() * 1000,
-                            y: typeof window !== 'undefined' ? Math.random() * window.innerHeight : Math.random() * 1000,
-                        }}
-                        animate={{
-                            y: typeof window !== 'undefined' ? [null, Math.random() * window.innerHeight] : [null, Math.random() * 1000],
-                            x: typeof window !== 'undefined' ? [null, Math.random() * window.innerWidth] : [null, Math.random() * 1000],
-                        }}
-                        transition={{
-                            duration: Math.random() * 10 + 10,
-                            repeat: Infinity,
-                            ease: "linear"
-                        }}
-                    />
-                ))}
-            </div>
+            <FloatingParticles count={15} colorClass="bg-purple-400/30" />
 
             {/* Background Grid & Data Lines */}
             <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
@@ -157,11 +124,11 @@ export function SkillsHeroSection() {
                         className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-black tracking-tighter text-white mb-6 sm:mb-8 md:mb-10"
                     >
                         <span className="text-gray-400 bg-clip-text bg-gradient-to-r from-white via-purple-200 to-gray-500">
-                            <GlitchText text="SKILLS &" />
+                            <GlitchText text="SKILLS &" primaryClass="text-purple-500" secondaryClass="text-pink-500" />
                         </span>
                         <br />
                         <span className="relative inline-block hover:text-purple-500 transition-colors duration-300">
-                            <GlitchText text="TECHNOLOGIES" />
+                            <GlitchText text="TECHNOLOGIES" primaryClass="text-purple-500" secondaryClass="text-pink-500" />
                             <motion.span
                                 className="absolute -bottom-2 left-0 h-1 bg-gradient-to-r from-purple-500 to-pink-500"
                                 initial={{ width: 0 }}
@@ -189,9 +156,9 @@ export function SkillsHeroSection() {
                         className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 md:gap-6"
                     >
                         {[
-                            { icon: Layers, label: 'Skill Categories', value: totalCategories, gradient: 'from-purple-500 to-pink-500', suffix: '' },
-                            { icon: Code2, label: 'Total Skills', value: totalSkills, gradient: 'from-pink-500 to-blue-500', suffix: '+' },
-                            { icon: Award, label: 'Expert Level', value: expertSkills, gradient: 'from-blue-500 to-purple-500', suffix: '+' }
+                            { icon: Layers, label: 'Skill Categories', value: totalCategories, gradient: 'from-purple-500 to-pink-500', iconHover: 'group-hover:text-purple-400', suffix: '' },
+                            { icon: Code2, label: 'Total Skills', value: totalSkills, gradient: 'from-pink-500 to-blue-500', iconHover: 'group-hover:text-pink-400', suffix: '+' },
+                            { icon: Award, label: 'Expert Level', value: expertSkills, gradient: 'from-blue-500 to-purple-500', iconHover: 'group-hover:text-blue-400', suffix: '+' }
                         ].map((stat, idx) => (
                             <motion.div
                                 key={stat.label}
@@ -212,7 +179,7 @@ export function SkillsHeroSection() {
                                 <div className={`absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 bg-gradient-to-br ${stat.gradient} opacity-0 group-hover:opacity-100 transition-opacity`} />
 
                                 <div className="relative z-10">
-                                    <stat.icon className={`w-5 h-5 sm:w-6 sm:h-6 mb-3 text-gray-400 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r ${stat.gradient} transition-all duration-300`} />
+                                    <stat.icon className={`w-5 h-5 sm:w-6 sm:h-6 mb-3 text-gray-400 ${stat.iconHover} transition-colors duration-300`} />
                                     <div className="font-mono text-[10px] sm:text-xs text-gray-500 uppercase mb-1">{stat.label}</div>
                                     <div className="text-2xl sm:text-3xl md:text-4xl font-black text-white">
                                         {stat.value}{stat.suffix}

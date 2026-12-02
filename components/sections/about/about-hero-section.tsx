@@ -5,21 +5,8 @@ import { personalInfo } from '@/data/personal'
 import { User, MapPin, Mail, Sparkles } from 'lucide-react'
 import { staggerContainer, staggerItem } from '@/lib/animations/framer/variants'
 import { useState, useEffect } from 'react'
-
-// Glitch text effect component
-const GlitchText = ({ text }: { text: string }) => {
-    return (
-        <span className="relative inline-block group/glitch">
-            <span className="relative z-10">{text}</span>
-            <span className="absolute top-0 left-0 -z-10 text-blue-500 opacity-0 group-hover/glitch:opacity-70 group-hover/glitch:animate-glitch-1">
-                {text}
-            </span>
-            <span className="absolute top-0 left-0 -z-10 text-purple-500 opacity-0 group-hover/glitch:opacity-70 group-hover/glitch:animate-glitch-2">
-                {text}
-            </span>
-        </span>
-    )
-}
+import { FloatingParticles } from '@/components/common/floating-particles'
+import { GlitchText } from '@/components/common/glitch-text'
 
 export function AboutHeroSection() {
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
@@ -49,27 +36,7 @@ export function AboutHeroSection() {
             </div>
 
             {/* Floating Particles */}
-            <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-                {[...Array(20)].map((_, i) => (
-                    <motion.div
-                        key={i}
-                        className="absolute w-1 h-1 bg-blue-400/30 rounded-full"
-                        initial={{
-                            x: typeof window !== 'undefined' ? Math.random() * window.innerWidth : 0,
-                            y: typeof window !== 'undefined' ? Math.random() * window.innerHeight : 0,
-                        }}
-                        animate={{
-                            y: typeof window !== 'undefined' ? [null, Math.random() * window.innerHeight] : [null, 0],
-                            x: typeof window !== 'undefined' ? [null, Math.random() * window.innerWidth] : [null, 0],
-                        }}
-                        transition={{
-                            duration: Math.random() * 10 + 10,
-                            repeat: Infinity,
-                            ease: "linear"
-                        }}
-                    />
-                ))}
-            </div>
+            <FloatingParticles count={20} colorClass="bg-blue-400/30" />
 
             {/* Background Grid & Data Lines */}
             <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
@@ -177,9 +144,9 @@ export function AboutHeroSection() {
                         className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 md:gap-6"
                     >
                         {[
-                            { icon: MapPin, label: 'Location', value: personalInfo.location, gradient: 'from-blue-500 to-cyan-500' },
-                            { icon: Mail, label: 'Email', value: personalInfo.email, gradient: 'from-purple-500 to-pink-500' },
-                            { icon: User, label: 'Role', value: personalInfo.title, gradient: 'from-pink-500 to-orange-500' }
+                            { icon: MapPin, label: 'Location', value: personalInfo.location, gradient: 'from-blue-500 to-cyan-500', iconHover: 'group-hover:text-blue-400' },
+                            { icon: Mail, label: 'Email', value: personalInfo.email, gradient: 'from-purple-500 to-pink-500', iconHover: 'group-hover:text-purple-400' },
+                            { icon: User, label: 'Role', value: personalInfo.title, gradient: 'from-pink-500 to-orange-500', iconHover: 'group-hover:text-pink-400' }
                         ].map((item, idx) => (
                             <motion.div
                                 key={item.label}
@@ -200,7 +167,7 @@ export function AboutHeroSection() {
                                 <div className={`absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 bg-gradient-to-br ${item.gradient} opacity-0 group-hover:opacity-100 transition-opacity`} />
 
                                 <div className="relative z-10">
-                                    <item.icon className={`w-5 h-5 sm:w-6 sm:h-6 mb-3 text-gray-400 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r ${item.gradient} transition-all duration-300`} />
+                                    <item.icon className={`w-5 h-5 sm:w-6 sm:h-6 mb-3 text-gray-400 ${item.iconHover} transition-colors duration-300`} />
                                     <div className="font-mono text-[10px] sm:text-xs text-gray-500 uppercase mb-1">{item.label}</div>
                                     <div className="text-sm sm:text-base text-white font-medium truncate">{item.value}</div>
                                 </div>

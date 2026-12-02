@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { seo } from '@/data/seo';
+import { projects } from '@/data/projects';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = ['', 'about', 'work', 'experience', 'skills', 'contact'];
@@ -11,15 +12,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === '' ? 1 : 0.8,
   }));
 
-  // Add dynamic routes here if you have blog posts or projects with individual pages
-  // Example:
-  // const projects = await getProjects();
-  // const projectRoutes = projects.map((project) => ({
-  //   url: `${seo.siteUrl}/work/${project.slug}`,
-  //   lastModified: new Date(project.updatedAt),
-  //   changeFrequency: 'weekly' as const,
-  //   priority: 0.7,
-  // }));
+  const projectRoutes = projects.map((project) => ({
+    url: `${seo.siteUrl}/work/${project.slug}`,
+    lastModified: new Date(project.completedAt),
+    changeFrequency: 'monthly' as const,
+    priority: 0.7,
+  }));
 
-  return [...staticRoutes];
+  return [...staticRoutes, ...projectRoutes];
 }

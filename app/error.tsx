@@ -97,7 +97,9 @@ export default function Error({
                         </div>
                         <div className="text-white font-semibold mb-2">{error?.message || 'Unknown Error'}</div>
                         {error?.digest && <div className="text-gray-400 text-[10px] mb-2">Digest: {error.digest}</div>}
-                        {error?.stack && <pre className="text-[10px] text-red-200/80 whitespace-pre-wrap max-h-48 overflow-y-auto">{error.stack}</pre>}
+                        {process.env.NODE_ENV === 'development' && error?.stack && (
+                            <pre className="text-[10px] text-red-200/80 whitespace-pre-wrap max-h-48 overflow-y-auto">{error.stack}</pre>
+                        )}
                     </div>
 
                     {/* Action Buttons */}

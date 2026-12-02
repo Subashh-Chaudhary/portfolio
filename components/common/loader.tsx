@@ -213,32 +213,35 @@ export function Loader() {
                 </motion.div>
 
                 {/* Orbiting Particles */}
-                {[0, 120, 240].map((angle, i) => (
-                    <motion.div
-                        key={i}
-                        className="absolute w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"
-                        style={{
-                            left: '50%',
-                            top: '50%',
-                        }}
-                        animate={{
-                            x: [
-                                Math.cos((angle * Math.PI) / 180) * (typeof window !== 'undefined' && window.innerWidth < 640 ? 45 : 60),
-                                Math.cos(((angle + 360) * Math.PI) / 180) * (typeof window !== 'undefined' && window.innerWidth < 640 ? 45 : 60),
-                            ],
-                            y: [
-                                Math.sin((angle * Math.PI) / 180) * (typeof window !== 'undefined' && window.innerWidth < 640 ? 45 : 60),
-                                Math.sin(((angle + 360) * Math.PI) / 180) * (typeof window !== 'undefined' && window.innerWidth < 640 ? 45 : 60),
-                            ],
-                        }}
-                        transition={{
-                            duration: 3,
-                            repeat: Infinity,
-                            ease: "linear",
-                            delay: i * 0.3,
-                        }}
-                    />
-                ))}
+                {isMounted && [0, 120, 240].map((angle, i) => {
+                    const radius = window.innerWidth < 640 ? 45 : 60
+                    return (
+                        <motion.div
+                            key={i}
+                            className="absolute w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"
+                            style={{
+                                left: '50%',
+                                top: '50%',
+                            }}
+                            animate={{
+                                x: [
+                                    Math.cos((angle * Math.PI) / 180) * radius,
+                                    Math.cos(((angle + 360) * Math.PI) / 180) * radius,
+                                ],
+                                y: [
+                                    Math.sin((angle * Math.PI) / 180) * radius,
+                                    Math.sin(((angle + 360) * Math.PI) / 180) * radius,
+                                ],
+                            }}
+                            transition={{
+                                duration: 3,
+                                repeat: Infinity,
+                                ease: "linear",
+                                delay: i * 0.3,
+                            }}
+                        />
+                    )
+                })}
             </div>
 
             {/* Loading Text */}

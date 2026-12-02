@@ -269,17 +269,17 @@ npm run build
 
 Before deploying:
 
-- [ ] Update `seo.siteUrl` to production domain
-- [ ] Create and upload OG images (1200x630px)
-- [ ] Customize all page titles and descriptions
-- [ ] Update keywords for your niche
-- [ ] Test sitemap.xml is generating
-- [ ] Test robots.txt is accessible
-- [ ] Verify JSON-LD in Rich Results Test
-- [ ] Preview social cards in OG debuggers
+- [x] Update `seo.siteUrl` to production domain
+- [x] Create and upload OG images (1200x630px)
+- [x] Customize all page titles and descriptions
+- [x] Update keywords for your niche
+- [x] Configure `sitemap.xml` (including `/work/[slug]` project routes)
+- [x] Configure `robots.txt`
+- [x] Add `generateStaticParams` & `generateMetadata` + `CreativeWork` JSON-LD on `/work/[slug]`
+- [ ] Verify JSON-LD in Google Rich Results Test after deployment
+- [ ] Preview social cards in OG debuggers after deployment
 - [ ] Run Lighthouse SEO audit (aim for 90+)
-- [ ] Add Google Search Console verification
-- [ ] Submit sitemap to Google Search Console
+- [ ] Add Google Search Console verification & submit sitemap
 
 ## Performance Tips
 

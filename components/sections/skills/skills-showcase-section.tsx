@@ -9,8 +9,9 @@ import {
     SiNodedotjs, SiNestjs, SiExpress, SiGo, SiFastapi, SiPostman, SiJsonwebtokens,
     SiPython, SiPostgresql, SiMysql, SiRedis, SiElasticsearch, SiMongodb,
     SiDocker, SiNginx, SiLinux, SiTraefikproxy, SiGit, SiGithubactions,
-    SiFigma, SiCloudinary, SiVuetify, SiOpenstreetmap
+    SiFigma, SiCloudinary, SiOpenstreetmap
 } from 'react-icons/si'
+import { VscVscode } from 'react-icons/vsc'
 
 const categoryIcons = {
     frontend: Code2,
@@ -26,7 +27,7 @@ const simpleIconMap: Record<string, any> = {
     SiNodedotjs, SiNestjs, SiExpress, SiGo, SiFastapi, SiPostman, SiJsonwebtokens,
     SiPython, SiPostgresql, SiMysql, SiRedis, SiElasticsearch, SiMongodb,
     SiDocker, SiNginx, SiLinux, SiTraefikproxy, SiGit, SiGithubactions,
-    SiFigma, SiCloudinary, SiVuetify, SiOpenstreetmap
+    SiFigma, SiCloudinary, SiOpenstreetmap, VscVscode
 }
 
 // Helper function to get icon component from string

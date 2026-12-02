@@ -41,7 +41,7 @@ export const skills: Skill[] = [
     { id: '29', name: 'Postman',        category: 'tools', proficiency: 95, yearsOfExperience: 2, icon: 'SiPostman' },
     { id: '30', name: 'Figma',          category: 'tools', proficiency: 75, yearsOfExperience: 2, icon: 'SiFigma' },
     { id: '31', name: 'Cloudinary',     category: 'tools', proficiency: 72, yearsOfExperience: 1, icon: 'SiCloudinary' },
-    { id: '32', name: 'VS Code',        category: 'tools', proficiency: 95, yearsOfExperience: 3, icon: 'SiVuetify' },
+    { id: '32', name: 'VS Code',        category: 'tools', proficiency: 95, yearsOfExperience: 3, icon: 'VscVscode' },
     { id: '33', name: 'osm2pgsql',      category: 'tools', proficiency: 68, yearsOfExperience: 1, icon: 'SiOpenstreetmap' },
 ]
  

@@ -12,7 +12,7 @@ export interface PerformanceBudget {
 
 export const PERFORMANCE_BUDGETS: Record<PerformanceTier, PerformanceBudget> = {
   high: {
-    maxVoxels: 12000,
+    maxVoxels: 1350000,
     pixelStep: 1,
     enablePostProcessing: true,
     enableDisplacement: true,
@@ -21,7 +21,7 @@ export const PERFORMANCE_BUDGETS: Record<PerformanceTier, PerformanceBudget> = {
     targetFPS: 60,
   },
   medium: {
-    maxVoxels: 6000,
+    maxVoxels: 350000,
     pixelStep: 2,
     enablePostProcessing: false,
     enableDisplacement: true,
@@ -30,7 +30,7 @@ export const PERFORMANCE_BUDGETS: Record<PerformanceTier, PerformanceBudget> = {
     targetFPS: 45,
   },
   low: {
-    maxVoxels: 2500,
+    maxVoxels: 160000,
     pixelStep: 3,
     enablePostProcessing: false,
     enableDisplacement: false,

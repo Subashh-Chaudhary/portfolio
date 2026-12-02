@@ -3,6 +3,11 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Minus, Square, Terminal } from 'lucide-react'
+import { personalInfo, socialLinks } from '@/data/personal'
+import { projects } from '@/data/projects'
+import { experiences } from '@/data/experience'
+import { skillGroups } from '@/data/skills'
+import { personalValues } from '@/data/about'
 
 // Types for virtual filesystem
 type VirtualFile = {
@@ -43,6 +48,7 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({ isOpen, onClose })
   const containerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const typingIntervalRef = useRef<NodeJS.Timeout | null>(null)
+  const startupFinishTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   // Dracula Theme Colors:
   // Background: #282a36
@@ -57,161 +63,130 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({ isOpen, onClose })
   // Red: #ff5555
   // Yellow: #f1fa8c
 
-  // Virtual filesystem structure
-  const filesystem: VirtualDirectory = useMemo(() => ({
-    type: 'directory',
-    children: {
-      home: {
-        type: 'directory',
-        children: {
-          subash: {
-            type: 'directory',
-            children: {
-              'about.txt': {
-                type: 'file',
-                content: `======================================================
+  // Virtual filesystem structure derived from portfolio data modules
+  const filesystem: VirtualDirectory = useMemo(() => {
+    const projectFiles: Record<string, VirtualFile> = Object.fromEntries(
+      projects.map((p) => [
+        `${p.slug}.md`,
+        {
+          type: 'file',
+          content: `# ${p.title}
+Role: ${p.role} | Category: ${p.category.toUpperCase()} | Completed: ${p.completedAt}
+
+${p.description}
+
+Overview:
+${p.longDescription}
+
+Tech Stack: ${p.technologies.join(', ')}${p.githubUrl ? `\nSource: ${p.githubUrl}` : ''}${p.demoUrl ? `\nDemo: ${p.demoUrl}` : ''}`,
+        },
+      ])
+    )
+
+    const valuesSection = personalValues
+      .map((v) => `- ${v.title}: ${v.description}`)
+      .join('\n')
+
+    const skillsContent = [
+      '======================================================',
+      '                 PRIMARY TECH STACK',
+      '======================================================',
+      ...skillGroups.map(
+        (group) =>
+          `\n[${group.title}]\n` +
+          group.skills.map((s) => `- ${s.name} (${s.proficiency}%, ${s.yearsOfExperience}y)`).join('\n')
+      ),
+    ].join('\n')
+
+    const experienceContent = [
+      '======================================================',
+      '                 PROFESSIONAL WORK EXPERIENCE',
+      '======================================================',
+      ...experiences.map((exp, idx) => {
+        const period = `${exp.startDate.slice(0, 7)} to ${exp.current ? 'Present' : exp.endDate?.slice(0, 7)}`
+        const bullets = exp.responsibilities.map((r) => `   - ${r}`).join('\n')
+        return `\n${idx + 1}. ${exp.position}\n   ${exp.company} | ${exp.location}\n   ${period}\n${bullets}`
+      }),
+    ].join('\n')
+
+    const socialsBlock = socialLinks
+      .map((s) => `${s.platform.padEnd(11)}: ${s.url}`)
+      .join('\n')
+
+    return {
+      type: 'directory',
+      children: {
+        home: {
+          type: 'directory',
+          children: {
+            subash: {
+              type: 'directory',
+              children: {
+                'about.txt': {
+                  type: 'file',
+                  content: `======================================================
                  WHO IS SUBASH?
 ======================================================
-Name: Subash Tharu
-Role: Backend Engineer & Full Stack Developer
-Tagline: Building scalable APIs & production-grade systems.
+Name: ${personalInfo.name}
+Role: ${personalInfo.title}
+Tagline: ${personalInfo.tagline}
 
 Bio:
-Backend engineer with 2.5 years of professional experience
-designing REST APIs, microservices, and full stack
-applications — including government platforms serving
-5,000+ citizens across Nepal. 
-
-I started as a frontend developer and evolved into backend
-and systems work: database schema design, query optimization,
-Docker deployments, and service-oriented architecture.
+${personalInfo.bio}
 
 Core Values:
-- Continuous Learning: Always expanding the stack.
-- Real-World Impact: Solving genuine citizen & agricultural issues.
-- Clean Architecture: Decoupled, maintainable services.
-- Performance-First: Obsessed with optimized queries (pg_trgm, GiST).`
-              },
-              'skills.txt': {
-                type: 'file',
-                content: `======================================================
-                 PRIMARY TECH STACK
-======================================================
-[Backend]
-- Node.js, NestJS (Primary)
-- Express.js, Go (Golang), FastAPI (Python)
-- REST API Design, JWT/Passport, Microservices
-
-[Database & Storage]
-- PostgreSQL (Excellent), PostGIS (Geospatial)
-- MySQL, Redis (Caching/Queueing)
-- Elasticsearch, MongoDB
-
-[DevOps & Cloud]
-- Docker, Docker Compose
-- Nginx reverse proxies, Linux (Ubuntu/Arch/Fedora)
-- Traefik routing, Git & GitHub Actions (CI/CD)
-
-[Frontend]
-- React.js, Next.js, TypeScript
-- HTML5, CSS3, Tailwind CSS
-- React Native (Expo)
-
-[Tools & Utilities]
-- Postman, Figma, Cloudinary, VS Code, osm2pgsql`
-              },
-              'experience.txt': {
-                type: 'file',
-                content: `======================================================
-                 PROFESSIONAL WORK EXPERIENCE
-======================================================
-1. Junior Full Stack Developer
-   Ninja Infosys Pvt. Ltd. | Anamnagar, Kathmandu, Nepal
-   Feb 2024 - Mar 2026
-   - Led backend development of enterprise platforms for government clients.
-   - Built Integrated Content Management System (ICMS) using NestJS/Next.js.
-   - Designed Citizen Charter platform with Go and React.js, exposing 20+ APIs.
-   - Optimized PostgreSQL database schemas, reducing average API response times by 30%.
-   - Platform served 5,000+ citizen users with zero reported security incidents.
-   - Maintained Ubuntu server deployments using Docker, Docker Compose, and Nginx.
-
-2. Full Stack Developer Intern
-   Ninja Infosys Pvt. Ltd. | Anamnagar, Kathmandu, Nepal
-   Nov 2023 - Feb 2024
-   - Shipped 5 frontend features & resolved 20+ bugs across Node.js/React.
-   - Assisted with Docker configurations and Linux staging deployment.`
-              },
-              'projects': {
-                type: 'directory',
-                children: {
-                  'portfolio.md': {
-                    type: 'file',
-                    content: `# Portfolio Website
-An immersive, 3D developer portfolio showcasing work, projects, and Linux curiosity.
-- Stack: Next.js 14, React, Tailwind CSS, Framer Motion, Three.js
-- Highlight: Real-time fully functional terminal simulation (SU_BASH_TERMINAL)`
-                  },
-                  'ecommerce.md': {
-                    type: 'file',
-                    content: `# E-Commerce Backend Service
-A highly scalable, production-grade e-commerce backend.
-- Stack: NestJS, TypeScript, PostgreSQL, TypeORM, Redis, BullMQ, Docker
-- Features: Order queueing, cache-aside pattern, Stripe payment integration, full-text search.`
-                  },
-                  'ai-agent.md': {
-                    type: 'file',
-                    content: `# AgriVision AI & AI-Agent Orchestrator
-ML-powered crop disease diagnosis platform and autonomous tool workflow runner.
-- Stack: NestJS, FastAPI, Python, EfficientNet ML, Go, LangChain, PostgreSQL
-- Outcomes: Reduced crop disease diagnosis turnaround from days to <60s.`
-                  }
-                }
-              },
-              'achievements.txt': {
-                type: 'file',
-                content: `======================================================
+${valuesSection}`
+                },
+                'skills.txt': {
+                  type: 'file',
+                  content: skillsContent,
+                },
+                'experience.txt': {
+                  type: 'file',
+                  content: experienceContent,
+                },
+                projects: {
+                  type: 'directory',
+                  children: projectFiles,
+                },
+                'achievements.txt': {
+                  type: 'file',
+                  content: `======================================================
                  KEY CAREER ACHIEVEMENTS
 ======================================================
-* Reduced average API response times by 30% on high-traffic endpoints.
-* Built & deployed government CMS serving 5,000+ users with zero safety issues.
-* Decreased average citizen inquiry resolution time by ~40% via automated workflows.
-* Delivered production-grade React Native app in a single 3-month sprint.
-* Maintained 99.9% uptime across production Linux VPS servers.`
-              },
-              'contact.txt': {
-                type: 'file',
-                content: `======================================================
+${experiences.flatMap((e) => e.achievements).map((a) => `* ${a}`).join('\n')}`
+                },
+                'contact.txt': {
+                  type: 'file',
+                  content: `======================================================
                  CONTACT INFORMATION
 ======================================================
 Feel free to reach out to collaborate on systems or APIs!
 
-Email      : subashtharu.dev@gmail.com
-Phone      : +977 9706821175
-Location   : Gwarko, Lalitpur, Nepal
-GitHub     : https://github.com/Subashh-Chaudhary
-LinkedIn   : https://www.linkedin.com/in/developer-subash/
-Twitter/X  : https://x.com/Suv_Aas
-Website    : https://subashtharu.com.np`
-              },
-              'resume.pdf': {
-                type: 'file',
-                content: `[PDF Binary Document]
+Email      : ${personalInfo.email}
+Phone      : ${personalInfo.phone || 'N/A'}
+Location   : ${personalInfo.location}
+${socialsBlock}`
+                },
+                'resume.pdf': {
+                  type: 'file',
+                  content: `[PDF Binary Document]
 Name: subash_tharu_resume.pdf
-Size: 142 KB
 
-This is a simulated PDF file.
+This is a simulated file entry.
 To open or download the actual resume, run:
   open resume.pdf
 
 Alternatively, access the document directly at:
-  https://subashtharu.com.np/resume.pdf`
+  https://subashtharu.com.np${personalInfo.resume || '/resume.pdf'}`
+                }
               }
             }
           }
         }
       }
     }
-  }), [])
+  }, [])
 
   // Helper: Traverse to node
   const getNodeByPath = (path: string): VirtualNode | null => {
@@ -242,13 +217,26 @@ Alternatively, access the document directly at:
     }
   }, [lines])
 
+  // Close modal on Escape key
+  useEffect(() => {
+    if (!isOpen) return
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', handleEsc)
+    return () => window.removeEventListener('keydown', handleEsc)
+  }, [isOpen, onClose])
+
   // Focus input on mount/open or container click
   useEffect(() => {
     if (isOpen && !isStartupRunning) {
-      setTimeout(() => {
+      const focusTimer = setTimeout(() => {
         inputRef.current?.focus()
         setIsFocused(true)
       }, 100)
+      return () => clearTimeout(focusTimer)
     }
   }, [isOpen, isStartupRunning])
 
@@ -312,7 +300,7 @@ Alternatively, access the document directly at:
         } else {
           if (typingIntervalRef.current) clearInterval(typingIntervalRef.current)
           // Press enter simulation
-          setTimeout(() => {
+          startupFinishTimeoutRef.current = setTimeout(() => {
             executeCommand('neofetch', true)
             setIsStartupRunning(false)
           }, 400)
@@ -324,6 +312,9 @@ Alternatively, access the document directly at:
       clearTimeout(timer)
       if (typingIntervalRef.current) {
         clearInterval(typingIntervalRef.current)
+      }
+      if (startupFinishTimeoutRef.current) {
+        clearTimeout(startupFinishTimeoutRef.current)
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -370,19 +361,20 @@ Alternatively, access the document directly at:
     return { dirs, files }
   }
 
-  // Path resolution (e.g. support cd ., cd .., cd /home/subash/projects, cd projects)
-  const resolvePath = (targetPath: string): string | null => {
-    if (!targetPath) return '/home/subash'
-    
-    let resolvedParts: string[] = []
-    if (targetPath.startsWith('/')) {
-      resolvedParts = []
-    } else {
-      resolvedParts = currentDir.split('/').filter(Boolean)
+  // Normalize relative, ~/, and absolute paths to a canonical string path
+  const normalizePath = (targetPath: string): string => {
+    if (!targetPath || targetPath === '~') return '/home/subash'
+
+    let expanded = targetPath
+    if (expanded.startsWith('~/')) {
+      expanded = '/home/subash/' + expanded.slice(2)
     }
 
-    const targetParts = targetPath.split('/').filter(Boolean)
-    for (const part of targetParts) {
+    const resolvedParts: string[] = expanded.startsWith('/')
+      ? []
+      : currentDir.split('/').filter(Boolean)
+
+    for (const part of expanded.split('/').filter(Boolean)) {
       if (part === '.') {
         continue
       } else if (part === '..') {
@@ -392,7 +384,12 @@ Alternatively, access the document directly at:
       }
     }
 
-    const path = '/' + resolvedParts.join('/')
+    return '/' + resolvedParts.join('/')
+  }
+
+  // Directory path resolution
+  const resolvePath = (targetPath: string): string | null => {
+    const path = normalizePath(targetPath)
     const node = getNodeByPath(path)
     if (node && node.type === 'directory') {
       return path
@@ -498,8 +495,7 @@ Alternatively, access the document directly at:
           setCurrentDir(targetPath)
         } else {
           // Check if it was a file
-          const filePath = currentDir + '/' + target
-          const fileNode = getNodeByPath(filePath)
+          const fileNode = getNodeByPath(normalizePath(target))
           if (fileNode && fileNode.type === 'file') {
             outputContent = <span className="text-[#ff5555]">cd: not a directory: {target}</span>
           } else {
@@ -515,7 +511,7 @@ Alternatively, access the document directly at:
           outputContent = <span className="text-[#ff5555]">cat: missing operand</span>
           break
         }
-        const fileNode = getNodeByPath(currentDir + '/' + filename) || getNodeByPath(filename)
+        const fileNode = getNodeByPath(normalizePath(filename))
         if (!fileNode) {
           outputContent = <span className="text-[#ff5555]">cat: {filename}: No such file or directory</span>
         } else if (fileNode.type === 'directory') {
@@ -653,7 +649,7 @@ Alternatively, access the document directly at:
           }
         } else {
           // Check if exists
-          const fileNode = getNodeByPath(currentDir + '/' + commandArg.trim()) || getNodeByPath(commandArg.trim())
+          const fileNode = getNodeByPath(normalizePath(commandArg.trim()))
           if (fileNode && fileNode.type === 'file') {
             outputContent = (
               <div>
@@ -838,7 +834,10 @@ Alternatively, access the document directly at:
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-0 md:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Interactive developer terminal"
+          className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-0 md:p-6"
           onClick={focusInput}
         >
           {/* Main Terminal Window */}
@@ -865,9 +864,10 @@ Alternatively, access the document directly at:
                   <X className="w-2 h-2 text-black/50 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </button>
                 <button
-                  onClick={onClose}
+                  onClick={() => setIsMaximized(false)}
                   className="w-3.5 h-3.5 rounded-full bg-[#f1fa8c] hover:bg-[#f1fa8c]/80 flex items-center justify-center group"
-                  title="Minimize"
+                  title="Restore window size"
+                  aria-label="Restore window size"
                 >
                   <Minus className="w-2 h-2 text-black/50 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </button>

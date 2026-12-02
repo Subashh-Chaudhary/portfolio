@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { cn } from "@/lib/utils/cn";
+import { cn } from "@/lib/utils";
 
 const STAGGER = 0.035;
 
@@ -22,7 +22,7 @@ const TextRoll: React.FC<{
             }}
         >
             {/* Top Text (Slides up) */}
-            <div>
+            <span className="block">
                 {children.split("").map((l, i) => {
                     const delay = center
                         ? STAGGER * Math.abs(i - (children.length - 1) / 2)
@@ -49,10 +49,10 @@ const TextRoll: React.FC<{
                         </motion.span>
                     );
                 })}
-            </div>
+            </span>
 
             {/* Bottom Text (Slides in from bottom) */}
-            <div className="absolute inset-0">
+            <span aria-hidden="true" className="block absolute inset-0">
                 {children.split("").map((l, i) => {
                     const delay = center
                         ? STAGGER * Math.abs(i - (children.length - 1) / 2)
@@ -79,7 +79,7 @@ const TextRoll: React.FC<{
                         </motion.span>
                     );
                 })}
-            </div>
+            </span>
         </motion.span>
     );
 };

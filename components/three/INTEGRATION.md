@@ -65,42 +65,9 @@ Controls the density of voxels:
 - **Invert Binary**: Show 0s instead of 1s
 - **Preserve Colors**: Use original pixel colors instead of white
 
-## Using the Enhanced Version
+## Notes
 
-For advanced features like 3D text mode:
-
-```tsx
-'use client';
-
-import { useState } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { VoxelSceneEnhanced } from '@/components/three/VoxelSceneEnhanced';
-import { VoxelConfig } from '@/types/three';
-
-export default function EnhancedPortrait() {
-  const [config, setConfig] = useState<VoxelConfig>({
-    threshold: 128,
-    pixelStep: 4,
-    geometryMode: 'cube',
-    voxelSize: 0.1,
-    invertBinary: false,
-    useTextMode: true, // Enable 3D text
-    preserveColor: true, // Use original colors
-    zDepth: 0.5, // Add depth variation
-  });
-
-  return (
-    <div className="w-full h-screen">
-      <Canvas camera={{ position: [15, 10, 15], fov: 50 }}>
-        <VoxelSceneEnhanced
-          imagePath="/images/profile.jpg"
-          config={config}
-        />
-      </Canvas>
-    </div>
-  );
-}
-```
+The 3D voxel portrait uses `<instancedMesh>` with adaptive density budgets configured in `lib/three/performance-config.ts`. For production hero rendering, `HeroVoxelPortrait` dynamically adjusts `pixelStep` and `dpr` based on device capabilities and live FPS.
 
 ## Performance Considerations
 

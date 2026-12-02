@@ -4,21 +4,8 @@ import { motion } from 'framer-motion'
 import { staggerContainer, staggerItem } from '@/lib/animations/framer/variants'
 import { useState, useEffect } from 'react'
 import { Mail, MessageSquare, Clock, Zap } from 'lucide-react'
-
-// Glitch text effect component
-const GlitchText = ({ text }: { text: string }) => {
-    return (
-        <span className="relative inline-block group/glitch">
-            <span className="relative z-10">{text}</span>
-            <span className="absolute top-0 left-0 -z-10 text-emerald-500 opacity-0 group-hover/glitch:opacity-70 group-hover/glitch:animate-glitch-1">
-                {text}
-            </span>
-            <span className="absolute top-0 left-0 -z-10 text-lime-500 opacity-0 group-hover/glitch:opacity-70 group-hover/glitch:animate-glitch-2">
-                {text}
-            </span>
-        </span>
-    )
-}
+import { FloatingParticles } from '@/components/common/floating-particles'
+import { GlitchText } from '@/components/common/glitch-text'
 
 export function ContactHeroSection() {
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
@@ -48,27 +35,7 @@ export function ContactHeroSection() {
             </div>
 
             {/* Floating Particles */}
-            <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-                {[...Array(15)].map((_, i) => (
-                    <motion.div
-                        key={i}
-                        className="absolute w-1 h-1 bg-emerald-400/30 rounded-full"
-                        initial={{
-                            x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000),
-                            y: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000),
-                        }}
-                        animate={{
-                            y: [null, Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1000)],
-                            x: [null, Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1000)],
-                        }}
-                        transition={{
-                            duration: Math.random() * 10 + 10,
-                            repeat: Infinity,
-                            ease: "linear"
-                        }}
-                    />
-                ))}
-            </div>
+            <FloatingParticles count={15} colorClass="bg-emerald-400/30" />
 
             {/* Background Grid & Data Lines */}
             <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
@@ -145,11 +112,11 @@ export function ContactHeroSection() {
                         className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl font-black tracking-tighter text-white mb-6 sm:mb-8 md:mb-10"
                     >
                         <span className="text-gray-400 bg-clip-text bg-gradient-to-r from-white via-emerald-200 to-gray-500">
-                            <GlitchText text="GET IN" />
+                            <GlitchText text="GET IN" primaryClass="text-emerald-500" secondaryClass="text-lime-500" />
                         </span>
                         <br />
                         <span className="relative inline-block hover:text-emerald-500 transition-colors duration-300">
-                            <GlitchText text="TOUCH" />
+                            <GlitchText text="TOUCH" primaryClass="text-emerald-500" secondaryClass="text-lime-500" />
                             <motion.span
                                 className="absolute -bottom-2 left-0 h-1 bg-gradient-to-r from-emerald-500 to-green-500"
                                 initial={{ width: 0 }}
@@ -177,9 +144,9 @@ export function ContactHeroSection() {
                         className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 md:gap-6"
                     >
                         {[
-                            { icon: Clock, label: 'Response Time', value: '24', gradient: 'from-emerald-500 to-green-500', suffix: 'hrs' },
-                            { icon: MessageSquare, label: 'Availability', value: '100', gradient: 'from-green-500 to-lime-500', suffix: '%' },
-                            { icon: Mail, label: 'Open to', value: 'All', gradient: 'from-lime-500 to-emerald-500', suffix: '' }
+                            { icon: Clock, label: 'Response Time', value: '24', gradient: 'from-emerald-500 to-green-500', iconHover: 'group-hover:text-emerald-400', suffix: 'hrs' },
+                            { icon: MessageSquare, label: 'Availability', value: '100', gradient: 'from-green-500 to-lime-500', iconHover: 'group-hover:text-green-400', suffix: '%' },
+                            { icon: Mail, label: 'Open to', value: 'All', gradient: 'from-lime-500 to-emerald-500', iconHover: 'group-hover:text-lime-400', suffix: '' }
                         ].map((stat, idx) => (
                             <motion.div
                                 key={stat.label}
@@ -188,7 +155,7 @@ export function ContactHeroSection() {
                                 viewport={{ once: true }}
                                 transition={{ delay: idx * 0.1 }}
                                 whileHover={{ y: -5, scale: 1.02 }}
-                                className="group relative bg-gradient-to-br from-[#2c2825] to-[#1f1b18] border border-[#3d3530] hover:border-transparent transition-all duration-300 p-4 sm:p-5 md:p-6 overflow-hidden"
+                                className="group relative bg-gradient-to-br from-gray-900 to-black border border-white/10 hover:border-transparent transition-all duration-300 p-4 sm:p-5 md:p-6 overflow-hidden"
                             >
                                 {/* Gradient Border on Hover */}
                                 <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-0 group-hover:opacity-20 transition-opacity duration-300`} />
@@ -200,7 +167,7 @@ export function ContactHeroSection() {
                                 <div className={`absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 bg-gradient-to-br ${stat.gradient} opacity-0 group-hover:opacity-100 transition-opacity`} />
 
                                 <div className="relative z-10">
-                                    <stat.icon className={`w-5 h-5 sm:w-6 sm:h-6 mb-3 text-gray-400 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r ${stat.gradient} transition-all duration-300`} />
+                                    <stat.icon className={`w-5 h-5 sm:w-6 sm:h-6 mb-3 text-gray-400 ${stat.iconHover} transition-colors duration-300`} />
                                     <div className="font-mono text-[10px] sm:text-xs text-gray-500 uppercase mb-1">{stat.label}</div>
                                     <div className="text-2xl sm:text-3xl md:text-4xl font-black text-white">
                                         {stat.value}{stat.suffix && <span className="text-lg sm:text-xl md:text-2xl ml-1">{stat.suffix}</span>}

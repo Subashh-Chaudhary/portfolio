@@ -27,27 +27,41 @@ export function usePerformanceMonitor(): PerformanceStats {
     if (typeof window === 'undefined') return;
 
     let animationFrameId: number;
-    lastTimeRef.current = performance.now();
+    const mountTime = performance.now();
+    lastTimeRef.current = mountTime;
 
     const tick = () => {
       const now = performance.now();
       frameCountRef.current++;
 
       if (lastTimeRef.current && now - lastTimeRef.current >= 1000) {
-        const currentFps = Math.round((frameCountRef.current * 1000) / (now - lastTimeRef.current));
-        setFps(currentFps);
+        const elapsed = now - lastTimeRef.current;
 
-        fpsHistoryRef.current.push(currentFps);
-        if (fpsHistoryRef.current.length > 5) {
-          fpsHistoryRef.current.shift();
-        }
+        // Ignore background-tab / long-pause intervals
+        if (elapsed < 4000) {
+          const currentFps = Math.round((frameCountRef.current * 1000) / elapsed);
+          setFps(currentFps);
 
-        const avgFps = fpsHistoryRef.current.reduce((a, b) => a + b, 0) / fpsHistoryRef.current.length;
+          // Wait for initial 3D texture/shader warmup before adapting tier
+          if (now - mountTime > 3000) {
+            fpsHistoryRef.current.push(currentFps);
+            if (fpsHistoryRef.current.length > 5) {
+              fpsHistoryRef.current.shift();
+            }
 
-        if (avgFps < 30) {
-          setTier((prev) => (prev !== 'low' ? 'low' : prev));
-        } else if (avgFps < 45) {
-          setTier((prev) => (prev === 'high' ? 'medium' : prev));
+            if (fpsHistoryRef.current.length >= 3) {
+              const avgFps = fpsHistoryRef.current.reduce((a, b) => a + b, 0) / fpsHistoryRef.current.length;
+              const maxAllowed = capabilities.suggestedTier;
+
+              if (avgFps < 25) {
+                setTier((prev) => (prev !== 'low' ? 'low' : prev));
+              } else if (avgFps < 40) {
+                setTier((prev) => (prev === 'high' ? 'medium' : prev));
+              } else if (avgFps >= 52) {
+                setTier((prev) => (prev !== maxAllowed ? maxAllowed : prev));
+              }
+            }
+          }
         }
 
         frameCountRef.current = 0;
@@ -59,7 +73,7 @@ export function usePerformanceMonitor(): PerformanceStats {
 
     animationFrameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animationFrameId);
-  }, []);
+  }, [capabilities.suggestedTier]);
 
   return { fps: fps ?? 60, tier: tier ?? 'high' };
 }

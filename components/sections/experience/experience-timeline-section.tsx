@@ -2,19 +2,17 @@
 
 import { motion } from 'framer-motion'
 import { experiences } from '@/data/experience'
-import { Briefcase, MapPin, Calendar, Award, TrendingUp, Building2 } from 'lucide-react'
+import { Briefcase, MapPin, Calendar, Award, TrendingUp, Building2, ExternalLink, CheckCircle2 } from 'lucide-react'
 
-// Helper function to calculate duration
+// Helper function to calculate inclusive duration in months
 const calculateDuration = (startDate: string, endDate?: string) => {
     const start = new Date(startDate)
     const end = endDate ? new Date(endDate) : new Date()
 
-    const years = end.getFullYear() - start.getFullYear()
-    const months = end.getMonth() - start.getMonth()
-
-    const totalMonths = years * 12 + months
-    const displayYears = Math.floor(totalMonths / 12)
-    const displayMonths = totalMonths % 12
+    const totalMonths = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()) + 1
+    const safeMonths = Math.max(1, totalMonths)
+    const displayYears = Math.floor(safeMonths / 12)
+    const displayMonths = safeMonths % 12
 
     if (displayYears === 0) {
         return `${displayMonths} ${displayMonths === 1 ? 'month' : 'months'}`
@@ -148,9 +146,21 @@ export function ExperienceTimelineSection() {
                                                 </div>
                                                 <div className="flex items-center gap-2 mb-1">
                                                     <Building2 className="w-4 h-4 text-cyan-400" />
-                                                    <p className="text-base sm:text-lg text-cyan-400 font-medium">
-                                                        {exp.company}
-                                                    </p>
+                                                    {exp.companyUrl ? (
+                                                        <a
+                                                            href={exp.companyUrl}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="text-base sm:text-lg text-cyan-400 font-medium hover:underline inline-flex items-center gap-1.5"
+                                                        >
+                                                            <span>{exp.company}</span>
+                                                            <ExternalLink className="w-3.5 h-3.5" />
+                                                        </a>
+                                                    ) : (
+                                                        <p className="text-base sm:text-lg text-cyan-400 font-medium">
+                                                            {exp.company}
+                                                        </p>
+                                                    )}
                                                 </div>
                                                 <p className="text-sm sm:text-base text-gray-400">
                                                     {exp.description}
@@ -221,6 +231,27 @@ export function ExperienceTimelineSection() {
                                                             </motion.span>
                                                         ))}
                                                     </div>
+                                                </div>
+                                            )}
+
+                                            {/* Responsibilities */}
+                                            {exp.responsibilities && exp.responsibilities.length > 0 && (
+                                                <div className="pt-3 border-t border-white/10">
+                                                    <div className="font-mono text-xs text-cyan-400 uppercase mb-3 flex items-center gap-2">
+                                                        <CheckCircle2 className="w-3 h-3" />
+                                                        Core Responsibilities
+                                                    </div>
+                                                    <ul className="space-y-2">
+                                                        {exp.responsibilities.map((resp, idx) => (
+                                                            <li
+                                                                key={idx}
+                                                                className="flex items-start gap-2 text-sm text-gray-300"
+                                                            >
+                                                                <span className="text-blue-400 mt-1">•</span>
+                                                                <span>{resp}</span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
                                                 </div>
                                             )}
 

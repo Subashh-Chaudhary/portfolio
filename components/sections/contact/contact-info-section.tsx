@@ -198,7 +198,7 @@ export function ContactInfoSection() {
                                 Based in beautiful Nepal, working globally
                             </p>
 
-                            <div className="mb-6 p-4 bg-white/5 rounded-lg border border-[#3d3530]">
+                            <div className="mb-6 p-4 bg-white/5 rounded-lg border border-white/10">
                                 <p className="font-mono text-green-400 text-sm sm:text-base">
                                     {personalInfo.location}
                                 </p>
