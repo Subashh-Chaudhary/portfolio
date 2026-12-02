@@ -56,7 +56,7 @@ portfolio/
 │   ├── sections/
 │   │   ├── about/                       # AboutHeroSection, EducationSection, InterestsSection
 │   │   ├── contact/                     # ContactHeroSection, ContactInfoSection, ContactFormSection
-│   │   ├── experience/                  # ExperienceHeroSection, ExperienceTimelineSection
+│   │   ├── experience/                  # ExperienceConsoleSection (split-pane career console)
 │   │   ├── home/                        # HeroSection
 │   │   ├── skills/                      # SkillsHeroSection, SkillsShowcaseSection
 │   │   └── work/                        # WorkHeroSection, FeaturedWorkSection, ProjectDetailView

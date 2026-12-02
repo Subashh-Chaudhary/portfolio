@@ -136,3 +136,23 @@ body {
 .terminal-cursor-blink {
   animation: terminal-blink 1s infinite;
 }
+
+@keyframes glitch-1 {
+  0%, 100% { transform: translate(0); }
+  33% { transform: translate(-2px, 2px); }
+  66% { transform: translate(2px, -2px); }
+}
+
+@keyframes glitch-2 {
+  0%, 100% { transform: translate(0); }
+  33% { transform: translate(2px, -2px); }
+  66% { transform: translate(-2px, 2px); }
+}
+
+.group\/glitch:hover .group-hover\/glitch\:animate-glitch-1 {
+  animation: glitch-1 0.3s infinite;
+}
+
+.group\/glitch:hover .group-hover\/glitch\:animate-glitch-2 {
+  animation: glitch-2 0.3s infinite;
+}

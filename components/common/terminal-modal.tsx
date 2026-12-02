@@ -104,6 +104,17 @@ Tech Stack: ${p.technologies.join(', ')}${p.githubUrl ? `\nSource: ${p.githubUrl
       '======================================================',
       ...experiences.map((exp, idx) => {
         const period = `${exp.startDate.slice(0, 7)} to ${exp.current ? 'Present' : exp.endDate?.slice(0, 7)}`
+        if (exp.roles && exp.roles.length > 1) {
+          const rolesText = exp.roles
+            .map((role) => {
+              const rolePeriod = `${role.startDate.slice(0, 7)} to ${role.current ? 'Present' : role.endDate?.slice(0, 7)}`
+              const tag = role.promoted ? ' [Promoted]' : ''
+              const bullets = role.responsibilities.map((r) => `     - ${r}`).join('\n')
+              return `   * ${role.position}${tag} (${rolePeriod})\n${bullets}`
+            })
+            .join('\n')
+          return `\n${idx + 1}. ${exp.company} | ${exp.location} (${period})\n${rolesText}`
+        }
         const bullets = exp.responsibilities.map((r) => `   - ${r}`).join('\n')
         return `\n${idx + 1}. ${exp.position}\n   ${exp.company} | ${exp.location}\n   ${period}\n${bullets}`
       }),
