@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(seo.siteUrl),
   title: {
     default: seo.siteName,
-    template: `%s | ${seo.siteName}`
+    template: `%s | ${seo.author.name}`
   },
   description: seo.siteDescription,
   keywords: seo.defaultKeywords,
@@ -97,8 +97,11 @@ export default function RootLayout({
     name: seo.author.name,
     url: seo.author.url,
     image: `${seo.siteUrl}${seo.logo}`,
-    jobTitle: 'Full Stack Software Developer',
+    jobTitle: 'Backend Engineer & Full Stack Developer',
     description: seo.siteDescription,
+    worksFor: 'Ebpearls',
+    addressLocality: 'Lalitpur',
+    addressCountry: 'NP',
     sameAs: [
       seo.author.github,
       seo.author.linkedin,

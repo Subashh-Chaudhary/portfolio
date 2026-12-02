@@ -43,6 +43,10 @@ export function generatePersonSchema(config: {
   description: string;
   email?: string;
   sameAs: string[];
+  knowsAbout?: string[];
+  worksFor?: string;
+  addressLocality?: string;
+  addressCountry?: string;
 }) {
   return {
     '@context': 'https://schema.org',
@@ -54,14 +58,39 @@ export function generatePersonSchema(config: {
     description: config.description,
     email: config.email,
     sameAs: config.sameAs,
-    knowsAbout: [
-      'Web Development',
+    ...(config.worksFor
+      ? {
+          worksFor: {
+            '@type': 'Organization',
+            name: config.worksFor,
+          },
+        }
+      : {}),
+    ...(config.addressLocality || config.addressCountry
+      ? {
+          address: {
+            '@type': 'PostalAddress',
+            ...(config.addressLocality ? { addressLocality: config.addressLocality } : {}),
+            ...(config.addressCountry ? { addressCountry: config.addressCountry } : {}),
+          },
+        }
+      : {}),
+    knowsAbout: config.knowsAbout ?? [
+      'Backend Engineering',
       'Full Stack Development',
-      'React',
-      'Next.js',
-      'TypeScript',
-      'JavaScript',
       'Node.js',
+      'NestJS',
+      'TypeScript',
+      'Apollo GraphQL',
+      'PostgreSQL',
+      'PostGIS',
+      'MongoDB',
+      'Redis',
+      'Docker',
+      'Microsoft Azure',
+      'Go',
+      'Next.js',
+      'React Native',
     ],
   };
 }

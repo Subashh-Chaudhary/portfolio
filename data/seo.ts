@@ -1,62 +1,27 @@
 export const seo = {
-  siteName: "Subash Tharu - Backend Engineer & Full Stack Developer",
+  siteName: "Subash Tharu — Backend Engineer & Full Stack Developer",
   siteUrl: "https://subashtharu.com.np",
   siteDescription:
-    "Portfolio of Subash Tharu — Backend Engineer and Full Stack Developer from Nepal. 2.5 years building scalable REST APIs, microservices, and production-grade systems using NestJS, TypeScript, PostgreSQL, and Docker.",
- 
+    "Subash Tharu — Backend & Full Stack Engineer in Nepal (3+ yrs). Building NestJS monorepos, GraphQL/REST APIs, PostgreSQL, Azure & Docker systems.",
+
   defaultKeywords: [
-    // Identity
-    "Subash Tharu", "Subash C Tharu", "Subash Chaudhary", "SubashhChaudhary",
-    "Subash Tharu Developer", "Subash Tharu Nepal", "subashtharu.com.np",
- 
-    // Core role keywords
-    "Node.js Developer Nepal", "Node.js Backend Developer Nepal",
-    "Backend Developer Nepal", "Backend Engineer Nepal",
-    "Full Stack Developer Nepal", "Full Stack Engineer Nepal",
-    "NestJS Developer Nepal", "Express.js Developer Nepal",
-    "TypeScript Developer Nepal", "JavaScript Developer Nepal",
-    "REST API Developer Nepal", "API Engineer Nepal",
- 
-    // Specific tech stack
-    "NestJS Developer", "Node.js NestJS Developer",
-    "PostgreSQL Developer Nepal", "Docker Developer Nepal",
-    "Microservices Developer Nepal", "PostGIS Developer Nepal",
-    "React.js Developer Nepal", "Next.js Developer Nepal",
-    "React Native Developer Nepal",
- 
-    // Hiring intent
-    "Hire Node.js Developer Nepal", "Hire Backend Developer Nepal",
-    "Hire Full Stack Developer Nepal", "Hire NestJS Developer",
-    "Hire Remote Developer Nepal", "Hire TypeScript Developer Nepal",
-    "Remote Backend Engineer Nepal", "Remote Software Engineer Nepal",
-    "Freelance Backend Developer Nepal", "Freelance Node.js Developer",
-    "Offshore Developer Nepal", "Nepal Developer for Hire",
- 
-    // Specialization
-    "REST API Design Nepal", "Microservices Architecture Nepal",
-    "Scalable Backend Nepal", "Database Optimization Nepal",
-    "Government Platform Developer Nepal", "GeoSpatial Developer Nepal",
-    "PostGIS Elasticsearch Developer", "Docker Nginx Deployment Nepal",
- 
-    // AI / ML intersection
-    "AI Integration Developer Nepal", "ML Backend Developer Nepal",
-    "FastAPI NestJS Integration", "AI/ML Enthusiast Nepal",
-    "Crop Disease Detection AI Nepal", "AgriTech Developer Nepal",
- 
-    // DevOps
-    "Docker Developer Nepal", "Linux Server Deployment Nepal",
-    "Nginx Reverse Proxy Nepal", "CI/CD Developer Nepal",
-    "DevOps Engineer Nepal", "Server Deployment Nepal",
- 
-    // Portfolio & career
-    "Backend Developer Portfolio Nepal", "Node.js Portfolio Nepal",
-    "Full Stack Portfolio Nepal", "Software Engineer Portfolio Nepal",
-    "Developer Portfolio Nepal", "Engineering Portfolio Nepal",
-    "IT Professional Nepal", "Tech Talent Nepal",
-    "Software Development Nepal", "Startup Developer Nepal",
-    "SaaS Developer Nepal", "MERN Developer Nepal",
+    "Subash Tharu",
+    "Subash Chaudhary",
+    "Backend Engineer Nepal",
+    "Full Stack Developer Nepal",
+    "Node.js NestJS Developer",
+    "TypeScript Developer",
+    "Apollo GraphQL Engineer",
+    "PostgreSQL PostGIS Developer",
+    "MongoDB Redis Prisma",
+    "Azure Container Apps DevOps",
+    "Docker Nginx Linux",
+    "Go FastAPI Microservices",
+    "Next.js React Native Developer",
+    "Multi-Tenant SaaS Architect",
+    "Remote Backend Engineer",
   ] as string[],
- 
+
   author: {
     name: "Subash Tharu",
     url: "https://subashtharu.com.np",
@@ -65,100 +30,89 @@ export const seo = {
     github: "https://github.com/Subashh-Chaudhary",
     linkedin: "https://www.linkedin.com/in/developer-subash/",
   },
- 
+
   // OG images and logo paths (Next.js will prepend the base URL from metadataBase)
   ogImage: "/images/og/og-image.jpg",
   twitterImage: "/images/og/twitter-card.jpg",
   logo: "/android-chrome-512x512.png",
   socialBanner: "/images/og/social-banner.jpg",
- 
+
   pages: {
     home: {
       title: "Subash Tharu — Backend Engineer & Full Stack Developer",
       description:
-        "Backend engineer from Nepal with 2.5 years building scalable REST APIs, microservices, and full stack systems. Specializing in NestJS, TypeScript, PostgreSQL, and Docker. Explore my projects and experience.",
+        "Backend & Full Stack Engineer from Nepal with 3+ years shipping NestJS monorepos, GraphQL/REST APIs, multi-tenant SaaS, Azure & Docker systems.",
       keywords: [
-        "backend developer portfolio nepal",
-        "nestjs developer portfolio",
-        "full stack developer portfolio nepal",
-        "typescript developer nepal portfolio",
-        "backend engineer portfolio nepal",
         "subash tharu portfolio",
+        "backend engineer nepal",
+        "nestjs typescript developer",
+        "remote node.js engineer",
+        "full stack developer portfolio",
       ] as string[],
     },
- 
+
     about: {
-      title: "About Subash Tharu — Backend Engineer, Nepal",
+      title: "About — Backend Engineer",
       description:
-        "Backend engineer who started in frontend and evolved into scalable systems — NestJS, PostgreSQL, Docker, and microservices. Building government platforms, AI tools, and geospatial infrastructure in Nepal.",
+        "Learn about Subash Tharu's engineering journey from frontend to distributed backends, NestJS, PostgreSQL, PostGIS, Azure cloud, and AI integrations.",
       keywords: [
-        "subash tharu about",
+        "about subash tharu",
         "backend engineer nepal bio",
-        "full stack developer nepal background",
-        "software engineer profile nepal",
-        "backend developer journey nepal",
-        "nestjs developer background",
+        "full stack developer journey",
+        "nestjs systems engineer",
       ] as string[],
     },
- 
+
     work: {
-      title: "Projects & Work — Subash Tharu",
+      title: "Projects & Case Studies",
       description:
-        "Production projects including AgriVision AI (crop disease detection in 60s), Nepal GeoSearch (1M+ OSM records, PostGIS + Elasticsearch), and government citizen platforms serving 5,000+ users.",
+        "Case studies: AgriVision AI, Nepal GeoSearch (1M+ OSM records, PostGIS), Brain Tumor Detection, ICMS (5,000+ users), and Citizen Charter in Go.",
       keywords: [
-        "backend projects nepal",
-        "nestjs api projects",
         "agrivision ai crop disease detection",
-        "nepal geosearch osm postGIS",
-        "government platform developer nepal",
-        "full stack projects portfolio nepal",
-        "docker microservices projects",
+        "nepal geosearch postgis elasticsearch",
+        "brain tumor detection yolo nestjs",
+        "government cms nestjs nextjs",
+        "go react citizen charter platform",
       ] as string[],
     },
- 
+
     experience: {
-      title: "Work Experience — Subash Tharu",
+      title: "Work Experience",
       description:
-        "2.5 years of professional experience at Ninja Infosys Pvt. Ltd. — building REST APIs, microservices, and full stack applications for government clients across Nepal.",
+        "3+ years across Ebpearls (NestJS monorepo, Apollo GraphQL, Azure), multi-tenant SaaS consulting, and Ninja Infosys government platforms.",
       keywords: [
         "subash tharu work experience",
-        "ninja infosys developer nepal",
-        "backend developer experience nepal",
-        "node.js developer experience",
-        "government platform developer nepal",
-        "software engineer work history nepal",
+        "ebpearls node.js developer",
+        "freelance nestjs saas engineer",
+        "ninja infosys full stack developer",
+        "azure container apps nestjs",
       ] as string[],
     },
- 
+
     skills: {
-      title: "Skills & Tech Stack — Subash Tharu",
+      title: "Skills & Tech Stack",
       description:
-        "Node.js · NestJS · Express.js · TypeScript · PostgreSQL · MySQL · Redis · PostGIS · Elasticsearch · React.js · Next.js · Docker · Nginx · Linux · Go · FastAPI · JWT · REST APIs.",
+        "Node.js, NestJS, TypeScript, Apollo GraphQL, Go, FastAPI, PostgreSQL, PostGIS, MongoDB, Redis, Prisma, Azure, Docker, Next.js & React Native.",
       keywords: [
-        "node.js nestjs typescript skills",
-        "postgresql docker nginx skills nepal",
-        "backend developer tech stack nepal",
-        "full stack skills nepal",
-        "rest api microservices skills",
-        "react next.js developer skills",
+        "node.js nestjs graphql skills",
+        "postgresql postgis mongodb redis",
+        "azure container apps docker",
+        "typescript next.js react native",
       ] as string[],
     },
- 
+
     contact: {
-      title: "Hire or Contact Subash Tharu — Backend & Full Stack Developer",
+      title: "Contact & Hire",
       description:
-        "Available for full-time, freelance, and remote backend or full stack roles. Based in Lalitpur, Nepal. Reach out to discuss Node.js, NestJS, REST APIs, or full stack projects.",
+        "Open to full-time, remote, and freelance Backend or Full Stack engineering roles. Based in Lalitpur, Nepal — reach out for Node.js, NestJS & APIs.",
       keywords: [
         "hire node.js developer nepal",
-        "hire backend developer nepal",
-        "hire nestjs developer",
-        "hire remote developer nepal",
+        "hire nestjs backend engineer",
+        "remote full stack developer nepal",
         "contact subash tharu",
-        "freelance backend developer nepal",
-        "hire full stack developer nepal",
       ] as string[],
     },
   },
 };
- 
+
 export type SEOConfig = typeof seo;
